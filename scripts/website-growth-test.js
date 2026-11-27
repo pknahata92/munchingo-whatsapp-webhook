@@ -146,7 +146,8 @@ const page = (file, url, handler) => new JSDOM(fs.readFileSync(path.join(SITE, f
       ['atta-kesari.html', 'Munchingo Atta Kesari: Kesar Atta Biscuits', 'Kesar atta biscuits with real saffron and cardamom, baked in pure desi ghee in Bikaner. Whole wheat flour, no maida, no palm oil.', 'What you pay for: pure desi ghee, whole wheat flour and real saffron. No maida, no palm oil.' + LINE, 'Atta Kesari'],
       ['atta-ajwain.html', 'Munchingo Atta Ajwain: Ajwain Atta Biscuits', 'Ajwain atta biscuits, spiced and less sweet, baked in pure desi ghee in Bikaner. Whole wheat flour, no maida, no palm oil.', 'What you pay for: pure desi ghee, whole wheat flour and ajwain. No maida, no palm oil.' + LINE, 'Atta Ajwain'],
       ['atta-lite-sugar.html', 'Munchingo Atta Sugar-Lite: No Added Sugar Biscuits', 'No added sugar atta biscuits, sweetened with maltitol. Pure desi ghee and whole wheat flour, no maida, no palm oil.', 'What you pay for: pure desi ghee and whole wheat flour, sweetened with maltitol. No maida, no palm oil.' + LINE, 'Atta Sugar-Lite'],
-      ['maida-free-cookies-guide.html', 'No Maida Biscuits: How to Read a Biscuit Label | Munchingo', 'How to spot maida, palm oil and added sugar on a biscuit label in India, and what goes into each Munchingo Flavor. A plain guide.', null, 'Maida-free cookies: how to read a biscuit label.'],
+      // the guide's words were replaced by Prashant's 27 Nov approval (question title); website-label-guide-test.js owns them now
+      ['maida-free-cookies-guide.html', 'Which Biscuits Are Not Made From Maida? How to Check', 'Read the ingredient list, not the front of the pack: if it says refined wheat flour, wheat flour or maida anywhere, it has maida. A one-minute check.', null, 'Which biscuits are not made from maida?'],
     ];
     for (const [file, title, desc, line, h1] of W) {
       const html = fs.readFileSync(path.join(SITE, file), 'utf8');
@@ -169,7 +170,7 @@ const page = (file, url, handler) => new JSDOM(fs.readFileSync(path.join(SITE, f
       ok(!/100\s*%/.test(html), file + ' has no "100%"');
     }
     ok(/Desi Ghee Atta Biscuits/.test(new JSDOM(fs.readFileSync(path.join(SITE, 'shop.html'), 'utf8')).window.document.title), 'shop title has "Desi Ghee Atta Biscuits"');
-    ok(/No Maida Biscuits/.test(new JSDOM(fs.readFileSync(path.join(SITE, 'maida-free-cookies-guide.html'), 'utf8')).window.document.title), 'guide title has "No Maida Biscuits"');
+    ok(/Not Made From Maida/.test(new JSDOM(fs.readFileSync(path.join(SITE, 'maida-free-cookies-guide.html'), 'utf8')).window.document.title), 'guide title answers "which biscuits are not made from maida" (27 Nov)');
   }
 
   // 5. palm-oil label guide (task B3): the page, the guide link, the sitemap, Organization and WebSite schema
@@ -230,7 +231,8 @@ const page = (file, url, handler) => new JSDOM(fs.readFileSync(path.join(SITE, f
     {
       const d = new JSDOM(read('maida-free-cookies-guide.html')).window.document;
       const links = [...d.querySelectorAll('article a')].filter((a) => /how-to-spot-palm-oil/.test(a.getAttribute('href')));
-      ok(links.length === 1 && norm(links[0].textContent) === 'How to spot palm oil on a biscuit label', 'the guide has one link to the palm-oil page with the exact anchor text');
+      // 27 Nov: the "Questions people ask" answer adds a second link ("palm oil guide"); the original anchor stays
+      ok(links.length === 2 && links.some((a) => norm(a.textContent) === 'How to spot palm oil on a biscuit label') && links.some((a) => norm(a.textContent) === 'palm oil guide'), 'the guide links to the palm-oil page with the exact anchor text, plus once from its questions');
     }
     // the sitemap lists it
     ok(/<loc>https:\/\/munchingo\.com\/how-to-spot-palm-oil<\/loc>/.test(read('sitemap.xml')), 'sitemap.xml lists the palm-oil page');
