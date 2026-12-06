@@ -33,7 +33,7 @@ jobs:
             if [ "$ok" = 1 ]; then echo "OK    $name"; else echo "DOWN  $name (got HTTP $code, wanted $want${needle:+ containing '$needle'})"; fails=$((fails+1)); fi
           }
           check "Shop (munchingo.com)"       "https://munchingo.com/"                                              200 "Munchingo"
-          check "Shop (www)"                 "https://www.munchingo.com/"                                          200 "Munchingo"
+          check "Shop (www redirects to root)" "https://www.munchingo.com/"                                        301 ""
           check "Checkout page"              "https://munchingo.com/checkout"                                      200 "Checkout"
           check "Admin page"                 "https://admin.munchingo.com/"                                        200 "Munchingo Admin"
           check "Admin API requires login"   "https://admin.munchingo.com/admin/api/orders"                        401 ""
